@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IKID SHOP - Top Up Game Murah Cepat</title>
+<meta name="description" content="Top Up MLBB, FF, PUBG, Valorant, COD, COC, MCGG. Proses cepat, aman, harga murah via WhatsApp.">
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', sans-serif; }
+html { scroll-behavior:smooth; }
+
+body {
+  background:#07111f;
+  color:#fff;
+  padding-bottom:30px;
+}
+
+/* Wallpaper */
+.wallpaper-bg {
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+  background:
+    linear-gradient(to bottom, rgba(7,17,31,.72), rgba(7,17,31,.94)),
+    url('wallpaper.jpg') center/cover no-repeat;
+}
+
+.wallpaper-text {
+  position:fixed;
+  top:16px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:1;
+  font-size:22px;
+  font-weight:bold;
+  color:#ef4444;
+  white-space:nowrap;
+  animation: textGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes textGlow {
+  from {
+    text-shadow:0 0 8px rgba(239,68,68,.8), 0 0 16px rgba(239,68,68,.5);
+  }
+  to {
+    text-shadow:0 0 14px rgba(239,68,68,1), 0 0 28px rgba(239,68,68,.7);
+  }
+}
+
+.content-wrapper {
+  position:relative;
+  z-index:2;
+}
+
+nav {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 16px;
+  background:rgba(7,17,31,.95);
+  backdrop-filter:blur(10px);
+  position:sticky;
+  top:0;
+  z-index:10;
+  border-bottom:1px solid #1e293b;
+}
+
+.logo {
+  font-weight:bold;
+  font-size:20px;
+  color:#ef4444;
+  text-shadow:0 0 12px rgba(239,68,68,.6);
+}
+
+.nav-links { display:flex; gap:12px; font-size:12px; }
+.nav-links span { color:#cbd5e1; cursor:pointer; }
+.nav-links .active { color:#ef4444; }
+
+.search {
+  background:#111c2e;
+  padding:7px 12px;
+  border-radius:999px;
+  font-size:12px;
+  color:#94a3b8;
+}
+
+.hero {
+  margin:12px;
+  border-radius:24px;
+  overflow:hidden;
+  background:linear-gradient(135deg,#7f1d1d,#0f172a);
+  border:1px solid #1e293b;
+  padding:32px 18px;
+  text-align:center;
+  position:relative;
+}
+
+.hero::before {
+  content:"";
+  position:absolute;
+  width:180px;
+  height:180px;
+  background:rgba(239,68,68,.25);
+  border-radius:50%;
+  top:-80px;
+  right:-60px;
+  filter:blur(40px);
+}
+
+.hero-text { position:relative; z-index:2; }
+.hero-text h1 {
+  font-size:24px;
+  color:#fff;
+  text-shadow:0 0 15px rgba(255,255,255,.3);
+}
+.hero-text p {
+  margin-top:8px;
+  color:#e2e8f0;
+  font-size:14px;
+}
+
+.hero-buttons {
+  margin-top:16px;
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+
+.btn-primary {
+  background:#ef4444;
+  border:none;
+  color:#fff;
+  padding:12px 20px;
+  border-radius:12px;
+  font-weight:bold;
+  box-shadow:0 0 18px rgba(239,68,68,.45);
+  transition:.2s;
+}
+.btn-primary:active { transform:scale(.95); }
+
+.btn-outline {
+  background:transparent;
+  border:1px solid #fff;
+  color:#fff;
+  padding:12px 20px;
+  border-radius:12px;
+  font-weight:bold;
+}
+
+.section { margin:24px 12px; }
+
+.section-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+}
+.section-head h2 { font-size:20px; }
+.section-head span {
+  color:#ef4444;
+  font-size:13px;
+  cursor:pointer;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+
+.game-card {
+  background:#0f1b2d;
+  border:1px solid #1e293b;
+  border-radius:18px;
+  overflow:hidden;
+  position:relative;
+  transition:.25s;
+}
+.game-card:hover {
+  transform:translateY(-4px);
+  border-color:#ef4444;
+  box-shadow:0 0 20px rgba(239,68,68,.25);
+}
+
+.thumb {
+  height:140px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:60px;
+  background:linear-gradient(135deg,#1e40af,#0f172a);
+  animation: thumbGlow 2.5s ease-in-out infinite alternate;
+}
+
+@keyframes thumbGlow {
+  from { filter:brightness(1); }
+  to { filter:brightness(1.25); }
+}
+
+.badge {
+  position:absolute;
+  top:10px;
+  left:10px;
+  background:#ef4444;
+  color:#fff;
+  font-size:10px;
+  font-weight:bold;
+  padding:4px 8px;
+  border-radius:999px;
+  z-index:3;
+  animation: badgeBlink 1.5s ease-in-out infinite;
+}
+
+.badge.new {
+  background:#22c55e;
+}
+
+@keyframes badgeBlink {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:.75; transform:scale(1.05); }
+}
+
+.game-info { padding:12px; }
+
+.game-title-row {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.game-logo {
+  width:30px;
+  height:30px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#111c2e;
+  border-radius:8px;
+  font-size:18px;
+  animation: iconGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes iconGlow {
+  from {
+    box-shadow:0 0 6px rgba(239,68,68,.35);
+    transform:scale(1);
+  }
+  to {
+    box-shadow:0 0 16px rgba(239,68,68,.85);
+    transform:scale(1.08);
+  }
+}
+
+.game-info h3 { font-size:15px; }
+.game-info p {
+  font-size:11px;
+  color:#94a3b8;
+  margin-top:4px;
+}
+
+.play-btn {
+  width:100%;
+  margin-top:10px;
+  background:#b91c1c;
+  border:none;
+  color:#fff;
+  padding:9px;
+  border-radius:10px;
+  font-weight:bold;
+  animation: btnPulse 1.8s ease-in-out infinite;
+}
+
+@keyframes btnPulse {
+  0%,100% { box-shadow:0 0 8px rgba(239,68,68,.4); }
+  50% { box-shadow:0 0 22px rgba(239,68,68,.9); }
+}
+
+.play-btn:active {
+  transform:scale(.96);
+  background:#ef4444;
+}
+
+.trending {
+  display:flex;
+  gap:12px;
+  overflow-x:auto;
+  padding-bottom:6px;
+}
+
+.trend-card {
+  min-width:140px;
+  background:#0f1b2d;
+  border-radius:16px;
+  overflow:hidden;
+  border:1px solid #1e293b;
+}
+
+.trend-thumb {
+  height:110px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:48px;
+  background:linear-gradient(135deg,#7c2d12,#0f172a);
+  animation: trendGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes trendGlow {
+  from { box-shadow:0 0 6px rgba(239,68,68,.25); }
+  to { box-shadow:0 0 18px rgba(239,68,68,.7); }
+}
+
+.trend-name {
+  padding:10px;
+  font-size:13px;
+  font-weight:bold;
+}
+
+.order-box {
+  background:#0f1b2d;
+  border:1px solid #1e293b;
+  border-radius:22px;
+  padding:18px;
+  box-shadow:0 0 25px rgba(0,0,0,.3);
+}
+
+.order-box h2 {
+  font-size:19px;
+  margin-bottom:14px;
+  color:#ef4444;
+}
+
+label {
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  margin-top:12px;
+  margin-bottom:5px;
+}
+
+input, select {
+  width:100%;
+  padding:12px;
+  background:#111c2e;
+  border:1px solid #1e293b;
+  border-radius:12px;
+  color:#fff;
+  outline:none;
+}
+
+input:focus, select:focus {
+  border-color:#ef4444;
+  box-shadow:0 0 10px rgba(239,68,68,.25);
+}
+
+.nominal-grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  margin-top:10px;
+}
+
+.nominal-item {
+  background:#111c2e;
+  border:1px solid #1e293b;
+  border-radius:12px;
+  padding:12px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.nominal-item:hover {
+  border-color:#ef4444;
+}
+
+.nominal-item.active {
+  border-color:#ef4444;
+  background:#1e293b;
+  box-shadow:0 0 12px rgba(239,68,68,.3);
+}
+
+.nominal-title {
+  font-size:14px;
+  font-weight:bold;
+}
+
+.nominal-price {
+  font-size:12px;
+  color:#f97316;
+  margin-top:4px;
+}
+
+.submit-btn {
+  width:100%;
+  margin-top:18px;
+  background:linear-gradient(135deg,#ef4444,#b91c1c);
+  border:none;
+  color:#fff;
+  padding:14px;
+  border-radius:12px;
+  font-weight:bold;
+  font-size:15px;
+  box-shadow:0 0 18px rgba(239,68,68,.4);
+  transition:.2s;
+}
+
+.submit-btn:active { transform:scale(.97); }
+
+.info-box {
+  background:#0f1b2d;
+  border:1px solid #1e293b;
+  border-radius:22px;
+  padding:16px;
+}
+
+.info-box p {
+  color:#cbd5e1;
+  font-size:13px;
+  margin:6px 0;
+}
+
+footer {
+  margin-top:30px;
+  text-align:center;
+  color:#64748b;
+  font-size:12px;
+}
+
+@media (min-width:768px) {
+  body { max-width:520px; margin:0 auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="wallpaper-bg"></div>
+<div class="wallpaper-text">buruan topup disini</div>
+
+<div class="content-wrapper">
+
+<nav>
+  <div class="logo">IKID SHOP</div>
+  <div class="nav-links">
+    <span class="active" onclick="window.scrollTo({top:0})">HOME</span>
+    <span onclick="document.getElementById('games').scrollIntoView()">GAMES</span>
+    <span onclick="document.getElementById('order').scrollIntoView()">ORDER</span>
+  </div>
+  <div class="search">Search</div>
+</nav>
+
+<div class="hero">
+  <div class="hero-text">
+    <h1>TOP UP CEPAT & AMAN</h1>
+    <p>Proses cepat, harga termurah, 100% terpercaya!</p>
+    <div class="hero-buttons">
+      <button class="btn-primary" onclick="document.getElementById('order').scrollIntoView()">TOP UP SEKARANG</button>
+      <button class="btn-outline" onclick="document.getElementById('info').scrollIntoView()">INFO</button>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="games">
+  <div class="section-head">
+    <h2>Semua Game</h2>
+    <span>See all</span>
+  </div>
+
+  <div class="grid">
+
+    <div class="game-card">
+      <div class="badge">HOT</div>
+      <div class="thumb">🛡️</div>
+      <div class="game-info">
+        <div class="game-title-row">
+          <div class="game-logo">🛡️</div>
+          <h3>Mobile Legends</h3>
+        </div>
+        <p>MOBA • Fast</p>
+        <button class="play-btn" onclick="pilihGame('Mobile Legends')">TOP UP</button>
+      </div>
+    </div>
+
+    <div class="game-card">
+      <div class="badge">HOT</div>
+      <div class="thumb">🔥</div>
+      <div class="game-info">
+        <div class="game-title-row">
+          <div class="game-logo">🔥</div>
+          <h3>Free Fire</h3>
+        </div>
+        <p>Battle Royale</p>
+        <button class="play-btn" onclick="pilihGame('Free Fire')">TOP UP</button>
+      </div>
+    </div>
+
+    <div class="game-card">
+      <div class="thumb">🎯</div>
+      <div class="game-info">
+        <div class="game-title-row">
+          <div class="game-logo">🎯</div>
+          <h3>PUBG Mobile</h3>
+        </div>
+        <p>Global / Indo</p>
+        <button class="play-btn" onclick="pilihGame('PUBG Mobile')">TOP UP</button>
+      </div>
+    </div>
+
+    <div class="game-card">
+      <div class="thumb">📱</div>
+      <div class="game-info">
+        <div class="game-title-row">
+          <div class="game-logo">📱</div>
+          <h3>Call of Duty</h3>
+        </div>
+        <p>Shooter</p>
+        <button class="play-btn" onclick="pilihGame('Call of Duty')">TOP UP</button>
+      </div>
+    </div>
+
+    <div class="game-card">
+      <div class="badge new">NEW</div>
+      <div class="thumb">⚡</div>
+      <div class="game-info">
+        <div class="game-title-row">
+          <div class="game-logo">⚡</div>
+          <h3>Valorant</h3>
+        </div>
+        <p>Competitive FPS</p>
+        <button class="play-btn" onclick="pilihGame('Valorant')">TOP UP</button>
+      </div>
+    </div>
+
+    <div class="game-card">
+      <div class="thumb">🏰</div>
+      <div class="game-info">
+        <div class="game-title-row">
+          <div class="game-logo">🏰</div>
+          <h3>Clash of Clans</h3>
+        </div>
+        <p>Strategy</p>
+        <button class="play-btn" onclick="pilihGame('Clash of Clans')">TOP UP</button>
+      </div>
+    </div>
+
+    <div class="game-card">
+      <div class="badge new">NEW</div>
+      <div class="thumb">🎮</div>
+      <div class="game-info">
+        <div class="game-title-row">
+          <div class="game-logo">🎮</div>
+          <h3>MCGG</h3>
+        </div>
+        <p>Minecraft</p>
+        <button class="play-btn" onclick="pilihGame('MCGG')">TOP UP</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <h2>Trending Now</h2>
+    <span>More</span>
+  </div>
+  <div class="trending">
+    <div class="trend-card"><div class="trend-thumb">⚡</div><div class="trend-name">MLBB</div></div>
+    <div class="trend-card"><div class="trend-thumb">🔫</div><div class="trend-name">Free Fire</div></div>
+    <div class="trend-card"><div class="trend-thumb">🏆</div><div class="trend-name">PUBG</div></div>
+    <div class="trend-card"><div class="trend-thumb">🌟</div><div class="trend-name">Valorant</div></div>
+    <div class="trend-card"><div class="trend-thumb">👑</div><div class="trend-name">COC</div></div>
+  </div>
+</div>
+
+<div class="section" id="order">
+  <div class="section-head">
+    <h2>Form Order</h2>
+    <span>Isi data benar</span>
+  </div>
+
+  <div class="order-box">
+    <h2>Order Top Up</h2>
+
+    <label>Pilih Game</label>
+    <select id="gameSelect">
+      <option value="">-- Pilih Game --</option>
+      <option value="Mobile Legends">Mobile Legends</option>
+      <option value="Free Fire">Free Fire</option>
+      <option value="PUBG Mobile">PUBG Mobile</option>
+      <option value="Call of Duty">Call of Duty</option>
+      <option value="Valorant">Valorant</option>
+      <option value="Clash of Clans">Clash of Clans</option>
+      <option value="MCGG">MCGG</option>
+    </select>
+
+    <label>ID Player</label>
+    <input type="text" id="playerId" placeholder="Masukkan ID Player">
+
+    <label>Server / Zone (jika ada)</label>
+    <input type="text" id="serverZone" placeholder="Contoh: Server 123 / Indonesia">
+
+    <label>Nominal Top Up</label>
+    <div class="nominal-grid">
+      <div class="nominal-item" onclick="pilihNominal(this, '5.000', 'Rp 5.000')">
+        <div class="nominal-title">5.000</div>
+        <div class="nominal-price">Rp 5.000</div>
+      </div>
+      <div class="nominal-item" onclick="pilihNominal(this, '10.000', 'Rp 10.000')">
+        <div class="nominal-title">10.000</div>
+        <div class="nominal-price">Rp 10.000</div>
+      </div>
+      <div class="nominal-item" onclick="pilihNominal(this, '20.000', 'Rp 20.000')">
+        <div class="nominal-title">20.000</div>
+        <div class="nominal-price">Rp 20.000</div>
+      </div>
+      <div class="nominal-item" onclick="pilihNominal(this, '50.000', 'Rp 50.000')">
+        <div class="nominal-title">50.000</div>
+        <div class="nominal-price">Rp 50.000</div>
+      </div>
+      <div class="nominal-item" onclick="pilihNominal(this, '100.000', 'Rp 100.000')">
+        <div class="nominal-title">100.000</div>
+        <div class="nominal-price">Rp 100.000</div>
+      </div>
+      <div class="nominal-item" onclick="pilihNominal(this, '200.000', 'Rp 200.000')">
+        <div class="nominal-title">200.000</div>
+        <div class="nominal-price">Rp 200.000</div>
+      </div>
+    </div>
+
+    <label>Metode Pembayaran</label>
+    <select id="payment">
+      <option value="">-- Pilih Pembayaran --</option>
+      <option value="QRIS">QRIS</option>
+      <option value="DANA">DANA</option>
+      <option value="OVO">OVO</option>
+      <option value="GoPay">GoPay</option>
+      <option value="Transfer Bank">Transfer Bank</option>
+    </select>
+
+    <label>No
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IKID SHOP - Top Up Game Murah Cepat</title>
+<meta name="description" content="Top Up MLBB, FF, PUBG, Valorant, COD, COC, MCGG. Proses cepat, aman, harga murah via WhatsApp.">
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', sans-serif; }
+html { scroll-behavior:smooth; }
+
+body {
+  background:#07111f;
+  color:#fff;
+  padding-bottom:40px;
+}
+
+/* Wallpaper */
+.wallpaper-bg {
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+  background:
+    linear-gradient(to bottom, rgba(7,17,31,.72), rgba(7,17,31,.94)),
+    url('wallpaper.jpg') center/cover no-repeat;
+}
+
+/* Partikel */
+.particles {
+  position:fixed;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  overflow:hidden;
+}
+.particle {
+  position:absolute;
+  width:4px;
+  height:4px;
+  background:#ef4444;
+  border-radius:50%;
+  box-shadow:0 0 10px #ef4444;
+  animation:floatUp linear infinite;
+}
+@keyframes floatUp {
+  from { transform:translateY(100vh); opacity:0; }
+  10% { opacity:1; }
+  90% { opacity:1; }
+  to { transform:translateY(-10vh); opacity:0; }
+}
+
+.wallpaper-text {
+  position:fixed;
+  top:16px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:5;
+  font-size:22px;
+  font-weight:bold;
+  color:#ef4444;
+  white-space:nowrap;
+  animation:textGlow 2s ease-in-out infinite alternate;
+}
+@keyframes textGlow {
+  from { text-shadow:0 0 8px rgba(239,68,68,.8), 0 0 16px rgba(239,68,68,.5); }
+  to { text-shadow:0 0 14px rgba(239,68,68,1), 0 0 28px rgba(239,68,68,.7); }
+}
+
+.content-wrapper {
+  position:relative;
+  z-index:2;
+}
+
+nav {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 16px;
+  background:rgba(7,17,31,.95);
+  backdrop-filter:blur(10px);
+  position:sticky;
+  top:0;
+  z-index:10;
+  border-bottom:1px solid #1e293b;
+}
+.logo {
+  font-weight:bold;
+  font-size:20px;
+  color:#ef4444;
+  text-shadow:0 0 12px rgba(239,68,68,.6);
+}
+.nav-links { display:flex; gap:12px; font-size:12px; }
+.nav-links span { color:#cbd5e1; cursor:pointer; }
+.nav-links .active { color:#ef4444; }
+
+.search-box {
+  position:relative;
+}
+.search-box input {
+  width:110px;
+  background:#111c2e;
+  border:1px solid #1e293b;
+  padding:7px 10px;
+  border-radius:999px;
+  color:#fff;
+  font-size:12px;
+  outline:none;
+  transition:.3s;
+}
+.search-box input:focus {
+  width:150px;
+  border-color:#ef4444;
+  box-shadow:0 0 10px rgba(239,68,68,.3);
+}
+
+.hero {
+  margin:12px;
+  border-radius:24px;
+  overflow:hidden;
+  background:linear-gradient(135deg,#7f1d1d,#0f172a);
+  border:1px solid #1e293b;
+  padding:32px 18px;
+  text-align:center;
+  position:relative;
+}
+.hero::before {
+  content:"";
+  position:absolute;
+  width:180px;
+  height:180px;
+  background:rgba(239,68,68,.25);
+  border-radius:50%;
+  top:-80px;
+  right:-60px;
+  filter:blur(40px);
+}
+.hero-text { position:relative; z-index:2; }
+.hero-text h1 {
+  font-size:24px;
+  text-shadow:0 0 15px rgba(255,255,255,.3);
+}
+.hero-text p {
+  margin-top:8px;
+  color:#e2e8f0;
+  font-size:14px;
+}
+.status-online {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-top:10px;
+  background:rgba(34,197,94,.15);
+  border:1px solid rgba(34,197,94,.4);
+  padding:6px 12px;
+  border-radius:999px;
+  font-size:12px;
+  color:#4ade80;
+}
+.dot {
+  width:8px;
+  height:8px;
+  background:#22c55e;
+  border-radius:50%;
+  box-shadow:0 0 8px #22c55e;
+  animation:blink 1.2s infinite;
+}
+@keyframes blink { 50% { opacity:.4; } }
+
+.hero-buttons {
+  margin-top:16px;
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.btn-primary {
+  background:#ef4444;
+  border:none;
+  color:#fff;
+  padding:12px 20px;
+  border-radius:12px;
+  font-weight:bold;
+  box-shadow:0 0 18px rgba(239,68,68,.45);
+  transition:.2s;
+}
+.btn-primary:active { transform:scale(.95); }
+.btn-outline {
+  background:transparent;
+  border:1px solid #fff;
+  color:#fff;
+  padding:12px 20px;
+  border-radius:12px;
+  font-weight:bold;
+}
+
+.section { margin:24px 12px; }
+.section-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+}
+.section-head h2 { font-size:20px; }
+.section-head span {
+  color:#ef4444;
+  font-size:13px;
+  cursor:pointer;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+
+.game-card {
+  background:#0f1b2d;
+  border:1px solid #1e293b;
+  border-radius:18px;
+  overflow:hidden;
+  position:relative;
+  transition:.25s;
+}
+.game-card:hover {
+  transform:translateY(-4px);
+  border-color:#ef4444;
+  box-shadow:0 0 20px rgba(239,68,68,.25);
+}
+.thumb {
+  height:140px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:60px;
+  background:linear-gradient(135deg,#1e40af,#0f172a);
+  animation:thumbGlow 2.5s ease-in-out infinite alternate;
+}
+@keyframes thumbGlow {
+  from { filter:brightness(1); }
+  to { filter:brightness(1.25); }
+}
+
+.badge {
+  position:absolute;
+  top:10px;
+  left:10px;
+  background:#ef4444;
+  color:#fff;
+  font-size:10px;
+  font-weight:bold;
+  padding:4px 8px;
+  border-radius:999px;
+  z-index:3;
+  animation:badgeBlink 1.5s ease-in-out infinite;
+}
+.badge.new { background:#22c55e; }
+@keyframes badgeBlink {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:.75; transform:scale(1.05); }
+}
+
+.game-info { padding:12px; }
+.game-title-row {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.game-logo {
+  width:30px;
+  height:30px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#111c2e;
+  border-radius:8px;
+  font-size:18px;
+  animation:iconGlow 2s ease-in-out infinite alternate;
+}
+@keyframes iconGlow {
+  from { box-shadow:0 0 6px rgba(239,68,68,.35); transform:scale(1); }
+  to { box-shadow:0 0 16px rgba(239,68,68,.85); transform:scale(1.08); }
+}
+.game-info h3 { font-size:15px; }
+.game-info p {
+  font-size:11px;
+  color:#94a3b8;
+  margin-top:4px;
+}
+.play-btn {
+  width:100%;
+  margin-top:10px;
+  background:#b91c1c;
+  border:none;
+  color:#fff;
+  padding:9px;
+  border-radius:10px;
+  font-weight:bold;
+  animation:btnPulse 1.8s ease-in-out infinite;
+}
+@keyframes btnPulse {
+  0%,100% { box-shadow:0 0 8px rgba(239,68,68,.4); }
+  50% { box-shadow:0 0 22px rgba(239,68,68,.9); }
+}
+.play-btn:active {
+  transform:scale(.96);
+  background:#ef4444;
+}
+
+.trending {
+  display:flex;
+  gap:12px;
+  overflow-x:auto;
+  padding-bottom:6px;
+}
+.trend-card {
+  min-width:140px;
+  background:#0f1b2d;
+  border-radius:16px;
+  overflow:hidden;
+  border:1px solid #1e293b;
+}
+.trend-thumb {
+  height:110px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:48px;
+  background:linear-gradient(135deg,#7c2d12,#0f172a);
+  animation:trendGlow 2s ease-in-out infinite alternate;
+}
+@keyframes trendGlow {
+  from { box-shadow:0 0 6px rgba(239,68,68,.25); }
+  to { box-shadow:0 0 18px rgba(239,68,68,.7); }
+}
+.trend-name {
+  padding:10px;
+  font-size:13px;
+  font-weight:bold;
+}
+
+.order-box {
+  background:#0f1b2d;
+  border:1px solid #1e293b;
+  border-radius:22px;
+  padding:18px;
+  box-shadow:0 0 25px rgba(0,0,0,.3);
+}
+.order-box h2 {
+  font-size:19px;
+  margin-bottom:14px;
+  color:#ef4444;
+}
+label {
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  margin-top:12px;
+  margin-bottom:5px;
+}
+input, select {
+  width:100%;
+  padding:12px;
+  background:#111c2e;
+  border:1px solid #1e293b;
+  border-radius:12px;
+  color:#fff;
+  outline:none;
+}
+input:focus, select:focus {
+  border-color:#ef4444;
+  box-shadow:0 0 10px rgba(239,68,68,.25);
+}
+.nominal-grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  margin-top:10px;
+}
+.nominal-item {
+  background:#111c2e;
+  border:1px solid #1e293b;
+  border-radius:12px;
+  padding:12px;
+  cursor:pointer;
+  transition:.2s;
+}
+.nominal-item:hover { border-color:#ef4444; }
+.nominal-item.active {
+  border-color:#ef4444;
+  background:#1e293b;
+  box-shadow:0 0 12px rgba(239,68,68,.3);
+}
+.nominal-title { font-size:14px; font-weight:bold; }
+.nominal-price {
+  font-size:12px;
+  color:#f97316;
+  margin-top:4px;
+}
+.submit-btn {
+  width:100%;
+  margin-top:18px;
+  background:linear-gradient(135deg,#ef4444,#b91c1c);
+  border:none;
+  color:#fff;
+  padding:14px;
+  border-radius:12px;
+  font-weight:bold;
+  font-size:15px;
+  box-shadow:0 0 18px rgba(239,68,68,.4);
+  transition:.2s;
+}
+.submit-btn:active { transform:scale(.97); }
+.reset-btn {
+  width:100%;
+  margin-top:10px;
+  background:transparent;
+  border:1px solid #475569;
+  color:#cbd5e1;
+  padding:12px;
+  border-radius:12px;
+  font-weight:bold;
+}
+
+.info-box {
+  background:#0f1b2d;
+  border:1px solid #1e293b;
+  border-radius:22px;
+  padding:16px;
+}
+.info-box p {
+  color:#cbd5e1;
+  font-size:13px;
+  margin:6px 0;
+}
+
+/* Toast */
+.toast {
+  position:fixed;
+  bottom:90px;
+  left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:#22c55e;
+  color:#052e16;
+  padding:12px 18px;
+  border-radius:12px;
+  font-weight:bold;
+  opacity:0;
+  pointer-events:none;
+  transition:.3s;
+  z-index:99;
+  box-shadow:0 0 20px rgba(34,197,94,.5);
+}
+.toast.show {
+  opacity:1;
+  transform:translateX(-50%) translateY(0);
+}
+
+/* Floating WA */
+.wa-float {
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  width:56px;
+  height:56px;
+  background:#25d366;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:28px;
+  z-index:20;
+  box-shadow:0 0 20px rgba(37,211,102,.6);
+  animation:waPulse 2s infinite;
+}
+@keyframes waPulse {
+  0%,100% { transform:scale(1); }
+  50% { transform:scale(1.08); }
+}
+
+/* Back to top */
+.back-top {
+  position:fixed;
+  bottom:85px;
+  right:24px;
+  width:44px;
+  height:44px;
+  background:#ef4444;
+  border-radius:50%;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:20;
+  box-shadow:0 0 15px rgba(239,68,68,.6);
+  cursor:pointer;
+}
+
+footer {
+  margin-top:30px;
+  text-align:center;
+  color:#64748b;
+  font-size:12px;
+}
+
+@media (min-width:768px) {
+  body { max-width:520px; margin:0 auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="wallpaper-bg"></div>
+<div class="particles" id="particles"></div>
+<div class="wallpaper-text">buruan topup disini</div>
+
+<div class="content-wrapper">
+
+<nav>
+  <div class="logo">IKID SHOP</div>
+  <div class="nav-links">
+    <span class="active" onclick="window.scrollTo({top:0})">HOME</span>
+    <span onclick="document.getElementById('games').scrollIntoView()">GAMES</span>
+    <span onclick="document.getElementById('order').scrollIntoView()">ORDER</span>
+  </div>
+  <div class="search-box">
+    <input type="text" id="searchGame" placeholder="Cari..." onkeyup="cariGame()">
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-text">
+    <h1>TOP UP CEPAT & AMAN</h1>
+    <p>Proses cepat, harga termurah, 100% terpercaya!</p>
+    <div class="status-online">
+      <span class="dot"></span>
+      Online • Siap Proses
+    </div>
+    <div class="hero-buttons">
+      <button class="btn-primary" onclick="document.getElementById('order').scrollIntoView()">TOP UP SEKARANG</button>
+      <button class="btn-outline" onclick="document.getElementById('info').scrollIntoView()">INFO</button>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="games">
+  <div class="section-head">
+    <h2>Semua Game</h2>
+    <span>See all</span>
+  </div>
+
+  <div class="grid" id="gameGrid">
+
+    <div class="game-card" data-name="Mobile Legends MLBB">
+      <div class="badge">HOT</div>
+      <div class="thumb">🛡️</div>
+      <div class="game-info">
+        <div class="game-title-row">
+          <div class="game-logo">🛡️</div>
+          <h3>Mobile Legends</h3>
+        </div>
+        <p>MOBA • Fast</p>
+        <button class="play-btn" onclick="pilihGame('Mobile Legends')">TOP UP</button>
+      </div>
+    </div>
+
+    <div class="game-card" data-name="Free Fire FF">
+      <div class="badge">HOT</div>
+      <div class="thumb">🔥</div>
+      <div class="game-info">
+        <div class="game-title-row">
+          <div class="game-logo">🔥</div>
+          <h3>Free Fire</h3>
+        </div>
+        <p>Battle Royale</p>
+        <button class="play-btn" onclick="pilihGame('Free Fire')">TOP UP</button>
+      </div>
+    </div>
+
+    <div class="game-card" data-name="PUBG Mobile">
+      <div class="thumb">🎯</div>
+      <div class="game-info">
+        <div class="game-title-row">
+          <div class="game-logo">🎯</div>
+          <h3>PUBG Mobile</h3>
+        </div>
+        <p>Global / Indo</p>
+        <button class="play-btn" onclick="pilihGame('PUBG Mobile')">TOP UP</button>
+      </div>
+    </div>
+
+    <div class="game-card" data-name="Call of Duty COD">
+      <div class="thumb">📱</div>
+      <div class="game-info">
+        <div class="game-title-row">
+          <div class="game-logo">📱</div>
+          <h3>Call of Duty</h3>
+        </div>
+        <p>Shooter</p>
+        <button class="play-btn" onclick="pilihGame('Call of Duty')">TOP UP</button>
+      </div>
+    </div>
+
+    <div class="game-card" data-name="Valorant">
+      <div class="badge new">NEW</div>
+      <div class="thumb">⚡</div>
+      <div class="game-info">
+        <div class="game-title-row">
+          <div class="game-logo">⚡</div>
+          <h3>Valorant</h3>
+        </div>
+        <p>Competitive FPS</p>
+        <button class="play-btn" onclick="pilihGame('Valorant')">TOP UP</button>
+      </div>
+    </div>
+
+    <div class="game-card" data-name="Clash of Clans COC">
+      <div class="thumb">🏰</div>
+      <div class="game-info">
+        <div class="game-title-row">
+          <div class="game-logo">🏰</div>
+          <h3>Clash of Clans</h3>
+        </div>
+        <p>Strategy</p>
+        <button class="play-btn" onclick="pilihGame('Clash of Clans')">TOP UP</button>
+      </div>
+    </div>
+
+    <div class="game-card" data-name="MCGG Minecraft">
+      <div class="badge new">NEW</div>
+      <div class="thumb">🎮</div>
+      <div class="game-info">
+        <div class="game-title-row">
+          <div class="game-logo">🎮</div>
+          <h3>MCGG</h3>
+        </div>
+        <p>Minecraft</p>
+        <button class="play-btn" onclick="pilihGame('MCGG')">TOP UP</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-head">
+    <h2>Trending Now</h2>
+    <span>More</span>
+  </div>
+  <div class="trending">
+    <div class="trend-card"><div class="trend-thumb">⚡</div><div class="trend-name">MLBB</div></div>
+    <div class="trend-card"><div class="trend-thumb">🔫</div><div class="trend-name">Free Fire</div></div>
+    <div class="trend-card"><div class="trend-thumb">🏆</div><div class="trend-name">PUBG</div></div>
+    <div class="trend-card"><div class="trend-thumb">🌟</div><div class="trend-name">Valorant</div></div>
+    <div class="trend-card"><div class="trend-thumb">👑</div><div class="trend-name">COC</
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IKID SHOP - Top Up Game Murah Cepat</title>
+<meta name="description" content="Top Up MLBB, FF, PUBG, Valorant, COD, COC, MCGG. Proses cepat, aman, harga murah via WhatsApp.">
+
+<style>
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI', sans-serif; }
+html { scroll-behavior:smooth; }
+
+body {
+  background:#07111f;
+  color:#fff;
+  padding-bottom:40px;
+}
+
+.wallpaper-bg {
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  z-index:0;
+  background:
+    linear-gradient(to bottom, rgba(7,17,31,.72), rgba(7,17,31,.94)),
+    url('wallpaper.jpg') center/cover no-repeat;
+}
+
+.particles {
+  position:fixed;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  overflow:hidden;
+}
+.particle {
+  position:absolute;
+  width:4px;
+  height:4px;
+  background:#ef4444;
+  border-radius:50%;
+  box-shadow:0 0 10px #ef4444;
+  animation:floatUp linear infinite;
+}
+@keyframes floatUp {
+  from { transform:translateY(100vh); opacity:0; }
+  10% { opacity:1; }
+  90% { opacity:1; }
+  to { transform:translateY(-10vh); opacity:0; }
+}
+
+.wallpaper-text {
+  position:fixed;
+  top:16px;
+  left:50%;
+  transform:translateX(-50%);
+  z-index:5;
+  font-size:22px;
+  font-weight:bold;
+  color:#ef4444;
+  white-space:nowrap;
+  animation:textGlow 2s ease-in-out infinite alternate;
+}
+@keyframes textGlow {
+  from { text-shadow:0 0 8px rgba(239,68,68,.8), 0 0 16px rgba(239,68,68,.5); }
+  to { text-shadow:0 0 14px rgba(239,68,68,1), 0 0 28px rgba(239,68,68,.7); }
+}
+
+.content-wrapper {
+  position:relative;
+  z-index:2;
+}
+
+nav {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:14px 16px;
+  background:rgba(7,17,31,.95);
+  backdrop-filter:blur(10px);
+  position:sticky;
+  top:0;
+  z-index:10;
+  border-bottom:1px solid #1e293b;
+}
+.logo {
+  font-weight:bold;
+  font-size:20px;
+  color:#ef4444;
+  text-shadow:0 0 12px rgba(239,68,68,.6);
+}
+.nav-links { display:flex; gap:12px; font-size:12px; }
+.nav-links span { color:#cbd5e1; cursor:pointer; }
+.nav-links .active { color:#ef4444; }
+
+.search-box input {
+  width:110px;
+  background:#111c2e;
+  border:1px solid #1e293b;
+  padding:7px 10px;
+  border-radius:999px;
+  color:#fff;
+  font-size:12px;
+  outline:none;
+  transition:.3s;
+}
+.search-box input:focus {
+  width:150px;
+  border-color:#ef4444;
+  box-shadow:0 0 10px rgba(239,68,68,.3);
+}
+
+.hero {
+  margin:12px;
+  border-radius:24px;
+  overflow:hidden;
+  background:linear-gradient(135deg,#7f1d1d,#0f172a);
+  border:1px solid #1e293b;
+  padding:32px 18px;
+  text-align:center;
+  position:relative;
+}
+.hero::before {
+  content:"";
+  position:absolute;
+  width:180px;
+  height:180px;
+  background:rgba(239,68,68,.25);
+  border-radius:50%;
+  top:-80px;
+  right:-60px;
+  filter:blur(40px);
+}
+.hero-text { position:relative; z-index:2; }
+.hero-text h1 {
+  font-size:24px;
+  text-shadow:0 0 15px rgba(255,255,255,.3);
+}
+.hero-text p {
+  margin-top:8px;
+  color:#e2e8f0;
+  font-size:14px;
+}
+.status-online {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  margin-top:10px;
+  background:rgba(34,197,94,.15);
+  border:1px solid rgba(34,197,94,.4);
+  padding:6px 12px;
+  border-radius:999px;
+  font-size:12px;
+  color:#4ade80;
+}
+.dot {
+  width:8px;
+  height:8px;
+  background:#22c55e;
+  border-radius:50%;
+  box-shadow:0 0 8px #22c55e;
+  animation:blink 1.2s infinite;
+}
+@keyframes blink { 50% { opacity:.4; } }
+
+.clock {
+  margin-top:8px;
+  font-size:12px;
+  color:#cbd5e1;
+}
+
+.hero-buttons {
+  margin-top:16px;
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+.btn-primary {
+  background:#ef4444;
+  border:none;
+  color:#fff;
+  padding:12px 20px;
+  border-radius:12px;
+  font-weight:bold;
+  box-shadow:0 0 18px rgba(239,68,68,.45);
+  transition:.2s;
+}
+.btn-primary:active { transform:scale(.95); }
+.btn-outline {
+  background:transparent;
+  border:1px solid #fff;
+  color:#fff;
+  padding:12px 20px;
+  border-radius:12px;
+  font-weight:bold;
+}
+
+.section { margin:24px 12px; }
+.section-head {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-bottom:14px;
+}
+.section-head h2 { font-size:20px; }
+.section-head span {
+  color:#ef4444;
+  font-size:13px;
+  cursor:pointer;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:12px;
+}
+
+.game-card {
+  background:#0f1b2d;
+  border:1px solid #1e293b;
+  border-radius:18px;
+  overflow:hidden;
+  position:relative;
+  transition:.25s;
+}
+.game-card:hover {
+  transform:translateY(-4px);
+  border-color:#ef4444;
+  box-shadow:0 0 20px rgba(239,68,68,.25);
+}
+
+.thumb {
+  height:140px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:64px;
+  animation:thumbGlow 2.5s ease-in-out infinite alternate;
+}
+.thumb img {
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+/* Warna tiap game */
+.thumb-mlbb { background:linear-gradient(135deg,#1d4ed8,#0f172a); }
+.thumb-ff   { background:linear-gradient(135deg,#dc2626,#0f172a); }
+.thumb-pubg { background:linear-gradient(135deg,#a16207,#0f172a); }
+.thumb-cod  { background:linear-gradient(135deg,#15803d,#0f172a); }
+.thumb-val  { background:linear-gradient(135deg,#be123c,#0f172a); }
+.thumb-coc  { background:linear-gradient(135deg,#ca8a04,#0f172a); }
+.thumb-mcgg { background:linear-gradient(135deg,#16a34a,#0f172a); }
+
+@keyframes thumbGlow {
+  from { filter:brightness(1); }
+  to { filter:brightness(1.25); }
+}
+
+.badge {
+  position:absolute;
+  top:10px;
+  left:10px;
+  background:#ef4444;
+  color:#fff;
+  font-size:10px;
+  font-weight:bold;
+  padding:4px 8px;
+  border-radius:999px;
+  z-index:3;
+  animation:badgeBlink 1.5s ease-in-out infinite;
+}
+.badge.new { background:#22c55e; }
+@keyframes badgeBlink {
+  0%,100% { opacity:1; transform:scale(1); }
+  50% { opacity:.75; transform:scale(1.05); }
+}
+
+.game-info { padding:12px; }
+.game-title-row {
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.game-logo {
+  width:34px;
+  height:34px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:#111c2e;
+  border-radius:8px;
+  font-size:20px;
+  animation:iconGlow 2s ease-in-out infinite alternate;
+}
+@keyframes iconGlow {
+  from { box-shadow:0 0 6px rgba(239,68,68,.35); transform:scale(1); }
+  to { box-shadow:0 0 16px rgba(239,68,68,.85); transform:scale(1.08); }
+}
+.game-info h3 { font-size:15px; }
+.game-info p {
+  font-size:11px;
+  color:#94a3b8;
+  margin-top:4px;
+}
+.play-btn {
+  width:100%;
+  margin-top:10px;
+  background:#b91c1c;
+  border:none;
+  color:#fff;
+  padding:9px;
+  border-radius:10px;
+  font-weight:bold;
+  animation:btnPulse 1.8s ease-in-out infinite;
+}
+@keyframes btnPulse {
+  0%,100% { box-shadow:0 0 8px rgba(239,68,68,.4); }
+  50% { box-shadow:0 0 22px rgba(239,68,68,.9); }
+}
+.play-btn:active {
+  transform:scale(.96);
+  background:#ef4444;
+}
+
+.trending {
+  display:flex;
+  gap:12px;
+  overflow-x:auto;
+  padding-bottom:6px;
+}
+.trend-card {
+  min-width:140px;
+  background:#0f1b2d;
+  border-radius:16px;
+  overflow:hidden;
+  border:1px solid #1e293b;
+}
+.trend-thumb {
+  height:110px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:48px;
+  animation:trendGlow 2s ease-in-out infinite alternate;
+}
+@keyframes trendGlow {
+  from { box-shadow:0 0 6px rgba(239,68,68,.25); }
+  to { box-shadow:0 0 18px rgba(239,68,68,.7); }
+}
+.trend-name {
+  padding:10px;
+  font-size:13px;
+  font-weight:bold;
+}
+
+.order-box {
+  background:#0f1b2d;
+  border:1px solid #1e293b;
+  border-radius:22px;
+  padding:18px;
+  box-shadow:0 0 25px rgba(0,0,0,.3);
+}
+.order-box h2 {
+  font-size:19px;
+  margin-bottom:14px;
+  color:#ef4444;
+}
+label {
+  display:block;
+  font-size:13px;
+  font-weight:bold;
+  margin-top:12px;
+  margin-bottom:5px;
+}
+input, select {
+  width:100%;
+  padding:12px;
+  background:#111c2e;
+  border:1px solid #1e293b;
+  border-radius:12px;
+  color:#fff;
+  outline:none;
+}
+input:focus, select:focus {
+  border-color:#ef4444;
+  box-shadow:0 0 10px rgba(239,68,68,.25);
+}
+
+.id-row {
+  display:flex;
+  gap:8px;
+}
+.id-row input { flex:1; }
+.copy-btn {
+  background:#1e293b;
+  border:1px solid #334155;
+  color:#fff;
+  padding:0 12px;
+  border-radius:12px;
+  font-weight:bold;
+}
+
+.nominal-grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  margin-top:10px;
+}
+.nominal-item {
+  background:#111c2e;
+  border:1px solid #1e293b;
+  border-radius:12px;
+  padding:12px;
+  cursor:pointer;
+  transition:.2s;
+}
+.nominal-item:hover { border-color:#ef4444; }
+.nominal-item.active {
+  border-color:#ef4444;
+  background:#1e293b;
+  box-shadow:0 0 12px rgba(239,68,68,.3);
+}
+.nominal-title { font-size:14px; font-weight:bold; }
+.nominal-price {
+  font-size:12px;
+  color:#f97316;
+  margin-top:4px;
+}
+
+.estimate {
+  margin-top:12px;
+  background:rgba(239,68,68,.1);
+  border:1px solid rgba(239,68,68,.35);
+  border-radius:12px;
+  padding:12px;
+  font-size:13px;
+}
+
+.submit-btn {
+  width:100%;
+  margin-top:18px;
+  background:linear-gradient(135deg,#ef4444,#b91c1c);
+  border:none;
+  color:#fff;
+  padding:14px;
+  border-radius:12px;
+  font-weight:bold;
+  font-size:15px;
+  box-shadow:0 0 18px rgba(239,68,68,.4);
+  transition:.2s;
+}
+.submit-btn:disabled {
+  opacity:.6;
+  cursor:not-allowed;
+}
+.submit-btn:active { transform:scale(.97); }
+
+.reset-btn {
+  width:100%;
+  margin-top:10px;
+  background:transparent;
+  border:1px solid #475569;
+  color:#cbd5e1;
+  padding:12px;
+  border-radius:12px;
+  font-weight:bold;
+}
+
+.info-box, .faq-box, .testi-box {
+  background:#0f1b2d;
+  border:1px solid #1e293b;
+  border-radius:22px;
+  padding:16px;
+}
+.info-box p {
+  color:#cbd5e1;
+  font-size:13px;
+  margin:6px 0;
+}
+
+.faq-item {
+  border-bottom:1px solid #1e293b;
+  padding:10px 0;
+}
+.faq-item:last-child { border-bottom:none; }
+.faq-q {
+  font-size:14px;
+  font-weight:bold;
+  cursor:pointer;
+  color:#f8fafc;
+}
+.faq-a {
+  font-size:13px;
+  color:#94a3b8;
+  margin-top:8px;
+  display:none;
+}
+
+.testi-item {
+  background:#111c2e;
+  border:1px solid #1e293b;
+  border-radius:14px;
+  padding:12px;
+  margin-bottom:10px;
+}
+.testi-name {
+  font-size:13px;
+  font-weight:bold;
+  color:#ef4444;
+}
+.testi-text {
+  font-size:12px;
+  color:#cbd5e1;
+  margin-top:4px;
+}
+
+.toast {
+  position:fixed;
+  bottom:90px;
+  left:50%;
+  transform:translateX(-50%) translateY(20px);
+  background:#22c55e;
+  color:#052e16;
+  padding:12px 18px;
+  border-radius:12px;
+  font-weight:bold;
+  opacity:0;
+  pointer-events:none;
+  transition:.3s;
+  z-index:99;
+  box-shadow:0 0 20px rgba(34,197,94,.5);
+}
+.toast.show {
+  opacity:1;
+  transform:translateX(-50%) translateY(0);
+}
+
+.wa-float {
+  position:fixed;
+  bottom:20px;
+  right:20px;
+  width:56px;
+  height:56px;
+  background:#25d366;
+  border-radius:50%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:28px;
+  z-index:20;
+  box-shadow:0 0 20px rgba(37,211,102,.6);
+  animation:waPulse 2s infinite;
+}
+@keyframes waPulse {
+  0%,100% { transform:scale(1); }
+  50% { transform:scale(1.08); }
+}
+
+.back-top {
+  position:fixed;
+  bottom:85px;
+  right:24px;
+  width:44px;
+  height:44px;
+  background:#ef4444;
+  border-radius:50%;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:20;
+  box-shadow:0 0 15px rgba(239,68,68,.6);
+  cursor:pointer;
+}
+
+footer {
+  margin-top:30px;
+  text-align:center;
+  color:#64748b;
+  font-size:12px;
+}
+
+@media (min-width:768px) {
+  body { max-width:520px; margin:0 auto; }
+}
+</style>
+</head>
+<body>
+
+<div class="wallpaper-bg"></div>
+<div class="particles" id="particles"></div>
+<div class="wallpaper-text">buruan topup disini</div>
+
+<div class="content-wrapper">
+
+<nav>
+  <div class="logo">IKID SHOP</div>
+  <div class="nav-links">
+    <span class="active" onclick="window.scrollTo({top:0})">HOME</span>
+    <span onclick="document.getElementById('games').scrollIntoView()">GAMES</span>
+    <span onclick="document.getElementById('order').scrollIntoView()">ORDER</span>
+  </div>
+  <div class="search-box">
+    <input type="text" id="searchGame" placeholder="Cari..." onkeyup="cariGame()">
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-text">
+    <h1>TOP UP CEPAT & AMAN</h1>
+    <p>Proses cepat, harga termurah, 100% terpercaya!</p>
+    <div class="status-online">
+      <span class="dot"></span>
+      Online • Siap Proses
+    </div>
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="hero-buttons">
+      <button class="btn-primary" onclick="document.getElementById('order').scrollIntoView()">TOP UP SEKARANG</button>
+      <button class="btn-outline" onclick="document.getElementById('info').scrollIntoView()">INFO</button>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="games">
+  <div class="section-head">
+    <h2>Semua Game</h2>
+    <span>See all</span>
+  </div>
+
+  <div class="grid" id="gameGrid">
+
+    <div class="game-card" data-name="Mobile Legends MLBB">
+      <div class="badge">HOT</div>
+      <div class="thumb thumb-mlbb">🛡️</div>
+      <div class="game-info">
+        <div class="game-title-row">
+          <div class="game-logo">🛡️</div>
+          <h3>Mobile Legends</h3>
+        </div>
+        <p>MOBA • Fast</p>
+        <button class="play-btn" onclick="pilihGame('Mobile Legends')">TOP UP</button>
+      </div>
+    </div>
+
+    <div class="game-card" data-name="Free Fire FF">
+      <div class="badge">HOT</div>
+      <div class="thumb thumb-ff">🔥</div>
+      <div class="game-info">
+        <div class="game-title-row">
+          <div class="game-logo">🔥</div>
+          <h3>Free Fire</h3>
+        </div>
+        <p>Battle Royale</p>
+        <button class="play-btn" onclick="pilihGame('Free Fire')">TOP UP</button>
+      </div>
+    </div>
+
+    <div class="game-card" data-name="PUBG Mobile">
+      <div class="thumb thumb-pubg">🪖</div>
+      <div class="game-info">
+        <div class="game-title-row">
+          <div class="game-logo">🪖</div>
+          <h3>PUBG Mobile</h3>
+        </div>
+        <p>Global / Indo</p>
+        <button class="play-btn" onclick="pilihGame('PUBG Mobile')">TOP UP</button>
+      </div>
+    </div>
+
+    <div class="game-card" data-name="Call of Duty COD">
+      <div class="thumb thumb-cod">🎖️</div>
+      <div class="game-info">
+        <div class="game-title-row">
+          <div class="game-logo">🎖️</div>
+          <h3>Call of Duty</h3>
+        </div>
+        <p>Shooter</p>
+        <button class="play-btn" onclick="pilihGame('Call of Duty')">TOP UP</button>
+      </div>
+    </div>
+
+    <div class="game-card" data-name="Valorant">
+      <div class="badge new">NEW</div>
+      <div class="thumb thumb-val">⚡</div>
+      <div class="game-info">
+        <div class="game-title-row">
+          <div class="game-logo">⚡</div>
+          <h3>Valorant</h3>
+        </div>
+        <p>Compet
