@@ -1,0 +1,6 @@
+{
+  "name": "KiroAnime",
+  "description": "Aplikasi streaming dan pemutar video anime Sub Indo dengan katalog terbaru, daftar tonton, riwayat lanjutkan tonton, dan pemutar HD ExoPlayer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

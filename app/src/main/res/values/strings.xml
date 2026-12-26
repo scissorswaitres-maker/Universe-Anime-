@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">KiroAnime</string>
+    <string name="nav_home">Beranda</string>
+    <string name="nav_explore">Jelajahi</string>
+    <string name="nav_library">Koleksi</string>
+    <string name="nav_settings">Setelan</string>
+    <string name="cd_search">Cari anime</string>
+    <string name="cd_back">Kembali</string>
+    <string name="cd_play">Putar video</string>
+    <string name="cd_pause">Jeda video</string>
+    <string name="cd_bookmark">Simpan ke daftar tonton</string>
+    <string name="cd_local_video">Buka video lokal</string>
+</resources>
