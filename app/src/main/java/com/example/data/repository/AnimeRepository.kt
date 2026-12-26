@@ -4,6 +4,7 @@ import com.example.data.local.AnimeDao
 import com.example.data.local.CachedAnimeEntity
 import com.example.data.local.FeaturedAnimeSeed
 import com.example.data.local.SettingsDataStore
+import com.example.data.local.UploadedVideoEntity
 import com.example.data.local.WatchHistoryEntity
 import com.example.data.local.WatchlistEntity
 import com.example.data.model.AnimeItem
@@ -83,7 +84,7 @@ class AnimeRepository(
         )
     }
 
-    suspend fun searchAnime(query: String): Result<List<AnimeItem>> = runCatching {
+    suspend fun searchAnime(query: String, orderBy: String = "popularity"): Result<List<AnimeItem>> = runCatching {
         val trimmed = query.trim()
         if (trimmed.isEmpty()) {
             return@runCatching memoryCatalog.values.sortedByDescending { it.score }
@@ -93,11 +94,28 @@ class AnimeRepository(
                 it.genres.any { g -> g.contains(trimmed, ignoreCase = true) }
         }
         val remote = runCatching {
-            api.searchAnime(query = trimmed).data.map { it.toDomain() }
+            api.searchAnime(query = trimmed, orderBy = orderBy).data.map { it.toDomain() }
         }.getOrElse {
             memoryCatalog.values.filter {
                 it.title.contains(trimmed, ignoreCase = true) ||
                     it.genres.any { g -> g.contains(trimmed, ignoreCase = true) }
+            }
+        }
+        val combined = (localMatches + remote).distinctBy { it.id }
+        combined.forEach { memoryCatalog[it.id] = it }
+        combined
+    }
+
+    suspend fun getAnimeByGenre(genreName: String, malGenreId: Int): Result<List<AnimeItem>> = runCatching {
+        val localMatches = FeaturedAnimeSeed.featuredOriginals.filter {
+            it.genres.any { g -> g.equals(genreName, ignoreCase = true) }
+        }
+        val remote = runCatching {
+            api.searchAnime(genres = malGenreId.toString(), orderBy = "popularity", limit = 24)
+                .data.map { it.toDomain() }
+        }.getOrElse {
+            memoryCatalog.values.filter {
+                it.genres.any { g -> g.equals(genreName, ignoreCase = true) }
             }
         }
         val combined = (localMatches + remote).distinctBy { it.id }
@@ -223,6 +241,22 @@ class AnimeRepository(
     suspend fun setSkipIntroSeconds(seconds: Int) = settingsStore.setSkipIntroSeconds(seconds)
     suspend fun setAmoledBlack(enabled: Boolean) = settingsStore.setAmoledBlack(enabled)
     suspend fun setDarkTheme(enabled: Boolean) = settingsStore.setDarkTheme(enabled)
+
+    val recentSearchesFlow: Flow<List<String>> = settingsStore.recentSearchesFlow
+    suspend fun addRecentSearch(query: String) = settingsStore.addRecentSearch(query)
+    suspend fun removeRecentSearch(query: String) = settingsStore.removeRecentSearch(query)
+    suspend fun clearRecentSearches() = settingsStore.clearRecentSearches()
+
+    // Admin authentication & local video uploads
+    val hasAdminCredentialFlow: Flow<Boolean> = settingsStore.hasAdminCredentialFlow
+    val uploadedVideosFlow: Flow<List<UploadedVideoEntity>> = dao.observeUploadedVideos()
+
+    suspend fun setupAdminCredential(secret: String) = settingsStore.saveAdminCredential(secret)
+    suspend fun verifyAdminCredential(secret: String): Boolean = settingsStore.verifyAdminCredential(secret)
+
+    suspend fun saveUploadedVideo(video: UploadedVideoEntity): Long = dao.upsertUploadedVideo(video)
+    suspend fun deleteUploadedVideo(id: Int) = dao.deleteUploadedVideo(id)
+    suspend fun getUploadedVideoById(id: Int): UploadedVideoEntity? = dao.getUploadedVideoById(id)
 
     private fun JikanAnimeDto.toDomain(): AnimeItem {
         val poster = images?.jpg?.largeImageUrl ?: images?.jpg?.imageUrl

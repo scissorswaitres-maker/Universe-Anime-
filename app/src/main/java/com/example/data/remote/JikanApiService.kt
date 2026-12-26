@@ -93,7 +93,8 @@ interface JikanApiService {
 
     @GET("anime")
     suspend fun searchAnime(
-        @Query("q") query: String,
+        @Query("q") query: String? = null,
+        @Query("genres") genres: String? = null,
         @Query("limit") limit: Int = 24,
         @Query("sfw") sfw: Boolean = true,
         @Query("order_by") orderBy: String = "popularity",

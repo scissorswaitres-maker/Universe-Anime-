@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,19 +25,26 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.FilterAlt
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.SwapVert
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -45,6 +53,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -53,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -62,6 +72,7 @@ import com.example.data.model.WatchStatus
 import com.example.ui.components.AnimeArtwork
 import com.example.ui.components.AnimePosterCard
 import com.example.ui.components.EmptyStateView
+import com.example.ui.components.formatTimeMs
 import com.example.ui.theme.AmberGold
 import com.example.ui.theme.CyanGlow
 import com.example.ui.viewmodel.DetailUiState
@@ -76,6 +87,7 @@ fun DetailScreen(
     onBack: () -> Unit,
     onPlayEpisode: (Int, Int) -> Unit,
     onAnimeClick: (Int) -> Unit,
+    onGenreClick: (String) -> Unit,
 ) {
     BackHandler(onBack = onBack)
 
@@ -83,11 +95,16 @@ fun DetailScreen(
         viewModel.loadDetail(animeId)
     }
 
+    val context = LocalContext.current
     val state by viewModel.detailState.collectAsStateWithLifecycle()
     val watchlistEntry by remember(animeId) { viewModel.observeWatchlistItem(animeId) }
         .collectAsStateWithLifecycle(initialValue = null)
+
     var showStatusSheet by remember { mutableStateOf(false) }
     var expandSynopsis by remember { mutableStateOf(false) }
+    var sortNewestFirst by remember { mutableStateOf(false) }
+    var hideFiller by remember { mutableStateOf(false) }
+    var selectedRangeIndex by remember { mutableIntStateOf(0) }
 
     when (val current = state) {
         DetailUiState.Loading -> {
@@ -121,7 +138,28 @@ fun DetailScreen(
         is DetailUiState.Success -> {
             val anime = current.anime
             val currentStatus = WatchStatus.fromKey(watchlistEntry?.statusKey)
-            val resumeEpisode = current.lastHistory?.episodeNumber ?: 1
+            val lastHistory = current.lastHistory
+            val resumeEpisode = lastHistory?.episodeNumber ?: 1
+
+            val filteredEpisodes = remember(anime.episodes, hideFiller, sortNewestFirst) {
+                val base = if (hideFiller) anime.episodes.filterNot { it.isFiller } else anime.episodes
+                if (sortNewestFirst) base.sortedByDescending { it.number } else base.sortedBy { it.number }
+            }
+            val episodeRanges = remember(filteredEpisodes) {
+                if (filteredEpisodes.size <= 12) emptyList()
+                else filteredEpisodes.chunked(12).map { chunk ->
+                    val first = chunk.first().number
+                    val last = chunk.last().number
+                    "${minOf(first, last)}–${maxOf(first, last)}"
+                }
+            }
+            val visibleEpisodes = remember(filteredEpisodes, episodeRanges, selectedRangeIndex) {
+                if (episodeRanges.isEmpty()) filteredEpisodes
+                else {
+                    val safeIdx = selectedRangeIndex.coerceIn(0, episodeRanges.lastIndex)
+                    filteredEpisodes.drop(safeIdx * 12).take(12)
+                }
+            }
 
             LazyColumn(
                 modifier = Modifier
@@ -130,7 +168,7 @@ fun DetailScreen(
                     .navigationBarsPadding(),
                 contentPadding = PaddingValues(bottom = 32.dp),
             ) {
-                // Full-bleed header artwork
+                // Full-bleed backdrop header with Back + Share buttons
                 item {
                     Box(
                         modifier = Modifier
@@ -148,31 +186,66 @@ fun DetailScreen(
                                 .fillMaxSize()
                                 .background(
                                     Brush.verticalGradient(
-                                        0.0f to Color.Black.copy(alpha = 0.58f),
-                                        0.4f to Color.Transparent,
+                                        0.0f to Color.Black.copy(alpha = 0.62f),
+                                        0.38f to Color.Transparent,
                                         1.0f to MaterialTheme.colorScheme.background,
                                     )
                                 )
                         )
 
-                        // Top Back button
-                        Surface(
-                            shape = CircleShape,
-                            color = Color.Black.copy(alpha = 0.5f),
+                        Row(
                             modifier = Modifier
+                                .fillMaxWidth()
                                 .statusBarsPadding()
-                                .padding(14.dp)
-                                .align(Alignment.TopStart),
+                                .padding(horizontal = 14.dp, vertical = 10.dp)
+                                .align(Alignment.TopCenter),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            IconButton(
-                                onClick = onBack,
-                                modifier = Modifier.testTag("detail_back_button"),
+                            Surface(
+                                shape = CircleShape,
+                                color = Color.Black.copy(alpha = 0.52f),
                             ) {
-                                Icon(
-                                    imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                    contentDescription = "Kembali",
-                                    tint = Color.White,
-                                )
+                                IconButton(
+                                    onClick = onBack,
+                                    modifier = Modifier.testTag("detail_back_button"),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                                        contentDescription = "Kembali",
+                                        tint = Color.White,
+                                    )
+                                }
+                            }
+                            Surface(
+                                shape = CircleShape,
+                                color = Color.Black.copy(alpha = 0.52f),
+                            ) {
+                                IconButton(
+                                    onClick = {
+                                        val shareText = buildString {
+                                            append("Tonton ${anime.title} di KiroAnime!")
+                                            if (anime.score > 0.0) {
+                                                append(" ★ ${String.format(Locale.US, "%.1f", anime.score)}/10")
+                                            }
+                                            append("\n${anime.type} • ${anime.totalEpisodes} Ep • ${anime.year}")
+                                            append("\n\n${anime.synopsis.take(180)}")
+                                            if (anime.synopsis.length > 180) append("...")
+                                        }
+                                        val intent = Intent(Intent.ACTION_SEND).apply {
+                                            type = "text/plain"
+                                            putExtra(Intent.EXTRA_TEXT, shareText)
+                                        }
+                                        context.startActivity(Intent.createChooser(intent, "Bagikan Anime"))
+                                    },
+                                    modifier = Modifier.testTag("detail_share_button"),
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Share,
+                                        contentDescription = "Bagikan anime",
+                                        tint = Color.White,
+                                    )
+                                }
                             }
                         }
 
@@ -234,23 +307,12 @@ fun DetailScreen(
                     }
                 }
 
-                // Meta tags & CTA buttons
+                // CTAs, Continue progress bar, quick status pills, genres, synopsis, info card
                 item {
                     Column(
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(14.dp),
                     ) {
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            MetaPill(text = anime.status, accent = if (anime.isOngoing) CyanGlow else null)
-                            MetaPill(text = "${anime.totalEpisodes} Episode")
-                            MetaPill(text = "${anime.year}")
-                            MetaPill(text = anime.type)
-                            MetaPill(text = anime.studio)
-                        }
-
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Button(
                                 onClick = { onPlayEpisode(anime.id, resumeEpisode) },
@@ -263,7 +325,7 @@ fun DetailScreen(
                                 Icon(Icons.Rounded.PlayArrow, contentDescription = null)
                                 Spacer(Modifier.width(6.dp))
                                 Text(
-                                    text = if (current.lastHistory != null) "Lanjutkan Ep $resumeEpisode" else "Tonton Ep 1",
+                                    text = if (lastHistory != null) "Lanjutkan Ep $resumeEpisode" else "Tonton Ep 1",
                                     style = MaterialTheme.typography.labelLarge,
                                 )
                             }
@@ -285,32 +347,79 @@ fun DetailScreen(
                             }
                         }
 
-                        // Genres
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp),
-                        ) {
-                            anime.genres.forEach { genre ->
-                                Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = MaterialTheme.colorScheme.surfaceVariant,
-                                ) {
-                                    Text(
-                                        text = genre,
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+                        // Resume watch progress bar
+                        if (lastHistory != null) {
+                            val progress = (lastHistory.positionMs.toFloat() / lastHistory.durationMs.coerceAtLeast(1L).toFloat())
+                                .coerceIn(0f, 1f)
+                            Surface(
+                                shape = RoundedCornerShape(14.dp),
+                                color = MaterialTheme.colorScheme.surface,
+                                border = androidx.compose.foundation.BorderStroke(
+                                    1.dp,
+                                    MaterialTheme.colorScheme.primary.copy(alpha = 0.45f),
+                                ),
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable { onPlayEpisode(anime.id, lastHistory.episodeNumber) },
+                            ) {
+                                Column(modifier = Modifier.padding(12.dp)) {
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.SpaceBetween,
+                                    ) {
+                                        Text(
+                                            text = "Progres: Episode ${lastHistory.episodeNumber}",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                        Text(
+                                            text = "${formatTimeMs(lastHistory.positionMs)} / ${formatTimeMs(lastHistory.durationMs)}",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = CyanGlow,
+                                        )
+                                    }
+                                    Spacer(Modifier.height(6.dp))
+                                    LinearProgressIndicator(
+                                        progress = { progress },
+                                        color = MaterialTheme.colorScheme.primary,
+                                        trackColor = MaterialTheme.colorScheme.surfaceVariant,
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(5.dp)
+                                            .clip(RoundedCornerShape(4.dp)),
                                     )
                                 }
                             }
                         }
 
-                        // Synopsis
+                        // Tappable Genres
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            anime.genres.forEach { genre ->
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant,
+                                    modifier = Modifier.clickable { onGenreClick(genre) },
+                                ) {
+                                    Text(
+                                        text = genre,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                    )
+                                }
+                            }
+                        }
+
+                        // Expandable Synopsis
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(14.dp))
                                 .background(MaterialTheme.colorScheme.surface)
+                                .border(1.dp, MaterialTheme.colorScheme.outlineVariant, RoundedCornerShape(14.dp))
                                 .clickable { expandSynopsis = !expandSynopsis }
                                 .padding(14.dp),
                         ) {
@@ -334,24 +443,134 @@ fun DetailScreen(
                                 color = MaterialTheme.colorScheme.primary,
                             )
                         }
+
+                        // Structured Info Anime Grid Card
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = MaterialTheme.colorScheme.surface,
+                            border = androidx.compose.foundation.BorderStroke(
+                                1.dp,
+                                MaterialTheme.colorScheme.outlineVariant,
+                            ),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(14.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
+                                Text(
+                                    text = "Informasi Anime",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                                Row(modifier = Modifier.fillMaxWidth()) {
+                                    InfoCell("Studio", anime.studio, Modifier.weight(1f))
+                                    InfoCell("Status", anime.status, Modifier.weight(1f), if (anime.isOngoing) CyanGlow else null)
+                                }
+                                Row(modifier = Modifier.fillMaxWidth()) {
+                                    InfoCell("Format", anime.type, Modifier.weight(1f))
+                                    InfoCell("Total Episode", "${anime.totalEpisodes} Episode", Modifier.weight(1f))
+                                }
+                                Row(modifier = Modifier.fillMaxWidth()) {
+                                    InfoCell("Tahun Rilis", anime.year.toString(), Modifier.weight(1f))
+                                    InfoCell("Rating Usia", anime.ageRating, Modifier.weight(1f))
+                                }
+                            }
+                        }
                     }
                 }
 
-                // Episode list header
+                // Episode Controls Header (Sort + Hide Filler + Ranges)
                 item {
-                    Text(
-                        text = "Daftar Episode (${anime.episodes.size})",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onBackground,
-                        modifier = Modifier.padding(horizontal = 20.dp, vertical = 8.dp),
-                    )
+                    Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = "Daftar Episode (${filteredEpisodes.size})",
+                                style = MaterialTheme.typography.titleLarge,
+                                color = MaterialTheme.colorScheme.onBackground,
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                if (anime.episodes.any { it.isFiller }) {
+                                    FilterChip(
+                                        selected = hideFiller,
+                                        onClick = {
+                                            hideFiller = !hideFiller
+                                            selectedRangeIndex = 0
+                                        },
+                                        leadingIcon = {
+                                            Icon(Icons.Rounded.FilterAlt, null, modifier = Modifier.size(16.dp))
+                                        },
+                                        label = { Text("Canon") },
+                                    )
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = MaterialTheme.colorScheme.surface,
+                                    border = androidx.compose.foundation.BorderStroke(
+                                        1.dp,
+                                        MaterialTheme.colorScheme.outlineVariant,
+                                    ),
+                                    modifier = Modifier
+                                        .clickable {
+                                            sortNewestFirst = !sortNewestFirst
+                                            selectedRangeIndex = 0
+                                        }
+                                        .testTag("detail_episode_sort"),
+                                ) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.SwapVert,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(16.dp),
+                                        )
+                                        Spacer(Modifier.width(4.dp))
+                                        Text(
+                                            text = if (sortNewestFirst) "Terbaru" else "Terlama",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                        )
+                                    }
+                                }
+                            }
+                        }
+
+                        if (episodeRanges.isNotEmpty()) {
+                            Spacer(Modifier.height(8.dp))
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                itemsIndexed(episodeRanges) { idx, label ->
+                                    FilterChip(
+                                        selected = idx == selectedRangeIndex,
+                                        onClick = { selectedRangeIndex = idx },
+                                        label = { Text("Ep $label") },
+                                        colors = FilterChipDefaults.filterChipColors(
+                                            selectedContainerColor = MaterialTheme.colorScheme.primary,
+                                            selectedLabelColor = Color.White,
+                                        ),
+                                    )
+                                }
+                            }
+                        }
+                    }
                 }
 
-                items(anime.episodes, key = { it.number }) { ep ->
+                // Visible Episodes
+                items(visibleEpisodes, key = { it.number }) { ep ->
+                    val isLastWatched = lastHistory?.episodeNumber == ep.number
                     Surface(
                         shape = RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surface,
-                        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                        color = if (isLastWatched) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f) else MaterialTheme.colorScheme.surface,
+                        border = androidx.compose.foundation.BorderStroke(
+                            1.dp,
+                            if (isLastWatched) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                        ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(horizontal = 20.dp, vertical = 5.dp)
@@ -366,13 +585,16 @@ fun DetailScreen(
                                 modifier = Modifier
                                     .size(40.dp)
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(MaterialTheme.colorScheme.primaryContainer),
+                                    .background(
+                                        if (isLastWatched) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.primaryContainer
+                                    ),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
                                     text = ep.number.toString(),
                                     style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.primary,
+                                    color = if (isLastWatched) Color.White else MaterialTheme.colorScheme.primary,
                                 )
                             }
                             Spacer(Modifier.width(12.dp))
@@ -388,11 +610,14 @@ fun DetailScreen(
                                     text = buildString {
                                         append(ep.durationLabel)
                                         append(" • Sub Indo")
-                                        if (ep.isFiller) append(" • Filler")
-                                        if (ep.isNew) append(" • BARU")
+                                        if (isLastWatched) append(" • LANJUT")
+                                        else if (ep.isFiller) append(" • Filler")
+                                        else if (ep.isNew) append(" • BARU")
                                     },
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = if (ep.isNew) CyanGlow else MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = if (isLastWatched) MaterialTheme.colorScheme.primary
+                                    else if (ep.isNew) CyanGlow
+                                    else MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
                             }
                             Icon(
@@ -485,16 +710,25 @@ fun DetailScreen(
 }
 
 @Composable
-private fun MetaPill(text: String, accent: Color? = null) {
-    Surface(
-        shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant,
-    ) {
+private fun InfoCell(
+    label: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    accent: Color? = null,
+) {
+    Column(modifier = modifier) {
         Text(
-            text = text,
-            style = MaterialTheme.typography.labelMedium,
-            color = accent ?: MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodySmall,
+            fontWeight = FontWeight.SemiBold,
+            color = accent ?: MaterialTheme.colorScheme.onSurface,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

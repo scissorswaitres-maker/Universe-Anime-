@@ -79,10 +79,19 @@ data class HomeFeedState(
     val movies: List<AnimeItem> = emptyList(),
 )
 
+enum class ExploreSortOption(val labelId: String, val apiOrderBy: String) {
+    POPULAR("Terpopuler", "popularity"),
+    HIGHEST_SCORE("Rating Tertinggi", "score"),
+    NEWEST("Terbaru", "start_date"),
+    TITLE_AZ("Judul A–Z", "title"),
+}
+
 data class ExploreState(
     val query: String = "",
     val selectedGenre: String = "Semua",
     val selectedType: String = "Semua",
+    val sortOption: ExploreSortOption = ExploreSortOption.POPULAR,
+    val isListView: Boolean = false,
     val isLoading: Boolean = false,
     val results: List<AnimeItem> = emptyList(),
     val errorMessage: String? = null,

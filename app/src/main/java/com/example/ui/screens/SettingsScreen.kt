@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AdminPanelSettings
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.ClosedCaption
 import androidx.compose.material.icons.rounded.DarkMode
@@ -51,9 +52,13 @@ import com.example.ui.viewmodel.MainViewModel
 fun SettingsScreen(
     viewModel: MainViewModel,
     onOpenLocalVideo: () -> Unit,
+    onOpenAdminPanel: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val settings by viewModel.settings.collectAsStateWithLifecycle()
+    val hasAdminPin by viewModel.hasAdminCredential.collectAsStateWithLifecycle()
+    val isAdminUnlocked by viewModel.isAdminUnlocked.collectAsStateWithLifecycle()
+    val uploadedCount by viewModel.uploadedVideos.collectAsStateWithLifecycle()
     var showQualityDialog by remember { mutableStateOf(false) }
     var showClearHistoryDialog by remember { mutableStateOf(false) }
     var statusToast by remember { mutableStateOf<String?>(null) }
@@ -78,6 +83,29 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+
+        item {
+            SettingsGroupTitle("Khusus Admin")
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f),
+                border = androidx.compose.foundation.BorderStroke(
+                    1.dp,
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.65f),
+                ),
+            ) {
+                SettingActionRow(
+                    icon = Icons.Rounded.AdminPanelSettings,
+                    title = "Panel Admin • Upload Video",
+                    subtitle = when {
+                        isAdminUnlocked -> "Sesi aktif • ${uploadedCount.size} video terunggah"
+                        hasAdminPin -> "Terkunci • Masukkan PIN untuk mengunggah"
+                        else -> "Atur PIN Admin pertama untuk upload dari HP"
+                    },
+                    onClick = onOpenAdminPanel,
+                )
+            }
         }
 
         item {

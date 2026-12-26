@@ -18,10 +18,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.CollectionsBookmark
 import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.CollectionsBookmark
 import androidx.compose.material.icons.rounded.Explore
 import androidx.compose.material.icons.rounded.Home
@@ -55,6 +57,8 @@ import com.example.data.local.SettingsDataStore
 import com.example.data.remote.JikanApiService
 import com.example.data.repository.AnimeRepository
 import com.example.ui.navigation.Routes
+import com.example.ui.screens.AdminScreen
+import com.example.ui.screens.CategoriesScreen
 import com.example.ui.screens.DetailScreen
 import com.example.ui.screens.ExploreScreen
 import com.example.ui.screens.HomeScreen
@@ -73,7 +77,8 @@ private data class NavDestinationItem(
 
 private val TOP_DESTINATIONS = listOf(
     NavDestinationItem(Routes.HOME, "Beranda", Icons.Rounded.Home, Icons.Outlined.Home),
-    NavDestinationItem(Routes.EXPLORE, "Jelajahi", Icons.Rounded.Explore, Icons.Outlined.Explore),
+    NavDestinationItem(Routes.EXPLORE, "Cari", Icons.Rounded.Explore, Icons.Outlined.Explore),
+    NavDestinationItem(Routes.CATEGORIES, "Kategori", Icons.Rounded.Category, Icons.Outlined.Category),
     NavDestinationItem(Routes.LIBRARY, "Koleksi", Icons.Rounded.CollectionsBookmark, Icons.Outlined.CollectionsBookmark),
     NavDestinationItem(Routes.SETTINGS, "Setelan", Icons.Rounded.Settings, Icons.Outlined.Settings),
 )
@@ -113,7 +118,13 @@ private fun KiroAnimeApp(viewModel: MainViewModel) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
-    val showChrome = currentRoute in setOf(Routes.HOME, Routes.EXPLORE, Routes.LIBRARY, Routes.SETTINGS)
+    val showChrome = currentRoute in setOf(
+        Routes.HOME,
+        Routes.EXPLORE,
+        Routes.CATEGORIES,
+        Routes.LIBRARY,
+        Routes.SETTINGS,
+    )
 
     // Zero-permission Android Photo/Video Picker for watching local anime files
     val videoPickerLauncher = rememberLauncherForActivityResult(
@@ -243,7 +254,21 @@ private fun KiroAnimeApp(viewModel: MainViewModel) {
                                     restoreState = true
                                 }
                             },
+                            onQuickCategoryClick = { genre, type ->
+                                viewModel.onGenreSelected(genre)
+                                viewModel.onTypeSelected(type)
+                                navController.navigate(Routes.EXPLORE) {
+                                    popUpTo(Routes.HOME) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
                             onOpenLocalVideo = openLocalVideo,
+                            onPlayUploadedVideo = { uri, title ->
+                                navController.navigate(Routes.localPlayer(uri, title)) {
+                                    launchSingleTop = true
+                                }
+                            },
                         )
                     }
 
@@ -251,6 +276,30 @@ private fun KiroAnimeApp(viewModel: MainViewModel) {
                         ExploreScreen(
                             viewModel = viewModel,
                             onAnimeClick = { id -> navController.navigate(Routes.detail(id)) },
+                            onPlayClick = { id, ep -> navController.navigate(Routes.player(id, ep)) },
+                        )
+                    }
+
+                    composable(Routes.CATEGORIES) {
+                        CategoriesScreen(
+                            viewModel = viewModel,
+                            onSelectGenre = { genreName, malId ->
+                                viewModel.browseByGenre(genreName, malId)
+                                navController.navigate(Routes.EXPLORE) {
+                                    popUpTo(Routes.HOME) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
+                            onSelectFormat = { typeFilter ->
+                                viewModel.onGenreSelected("Semua")
+                                viewModel.onTypeSelected(typeFilter)
+                                navController.navigate(Routes.EXPLORE) {
+                                    popUpTo(Routes.HOME) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
                         )
                     }
 
@@ -273,6 +322,23 @@ private fun KiroAnimeApp(viewModel: MainViewModel) {
                         SettingsScreen(
                             viewModel = viewModel,
                             onOpenLocalVideo = openLocalVideo,
+                            onOpenAdminPanel = {
+                                navController.navigate(Routes.ADMIN) {
+                                    launchSingleTop = true
+                                }
+                            },
+                        )
+                    }
+
+                    composable(Routes.ADMIN) {
+                        AdminScreen(
+                            viewModel = viewModel,
+                            onBack = { navController.popBackStack() },
+                            onPlayUploadedVideo = { uri, title ->
+                                navController.navigate(Routes.localPlayer(uri, title)) {
+                                    launchSingleTop = true
+                                }
+                            },
                         )
                     }
 
@@ -287,6 +353,14 @@ private fun KiroAnimeApp(viewModel: MainViewModel) {
                             onBack = { navController.popBackStack() },
                             onPlayEpisode = { id, ep -> navController.navigate(Routes.player(id, ep)) },
                             onAnimeClick = { id -> navController.navigate(Routes.detail(id)) },
+                            onGenreClick = { genre ->
+                                viewModel.onGenreSelected(genre)
+                                navController.navigate(Routes.EXPLORE) {
+                                    popUpTo(Routes.HOME) { saveState = true }
+                                    launchSingleTop = true
+                                    restoreState = true
+                                }
+                            },
                         )
                     }
 

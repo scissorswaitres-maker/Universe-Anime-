@@ -4,9 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.data.local.FeaturedAnimeSeed
+import com.example.data.local.UploadedVideoEntity
 import com.example.data.local.WatchHistoryEntity
 import com.example.data.local.WatchlistEntity
 import com.example.data.model.AnimeItem
+import com.example.data.model.ExploreSortOption
 import com.example.data.model.ExploreState
 import com.example.data.model.HomeFeedState
 import com.example.data.model.PlayerQuality
@@ -56,6 +58,24 @@ class MainViewModel(
     val settings: StateFlow<UserSettings> = repository.settingsFlow
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), UserSettings())
 
+    val recentSearches: StateFlow<List<String>> = repository.recentSearchesFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val uploadedVideos: StateFlow<List<UploadedVideoEntity>> = repository.uploadedVideosFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val hasAdminCredential: StateFlow<Boolean> = repository.hasAdminCredentialFlow
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    private val _isAdminUnlocked = MutableStateFlow(false)
+    val isAdminUnlocked: StateFlow<Boolean> = _isAdminUnlocked.asStateFlow()
+
+    private val _adminAuthError = MutableStateFlow<String?>(null)
+    val adminAuthError: StateFlow<String?> = _adminAuthError.asStateFlow()
+
+    private var failedAttempts = 0
+    private var lockoutUntilMs = 0L
+
     private var searchJob: Job? = null
     private var allRawExploreItems: List<AnimeItem> = FeaturedAnimeSeed.featuredOriginals
 
@@ -79,8 +99,8 @@ class MainViewModel(
         _exploreState.update { it.copy(query = newQuery, isLoading = true, errorMessage = null) }
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            delay(380L)
-            val result = repository.searchAnime(newQuery)
+            delay(360L)
+            val result = repository.searchAnime(newQuery, _exploreState.value.sortOption.apiOrderBy)
             result.onSuccess { items ->
                 allRawExploreItems = items
                 applyExploreFilters()
@@ -92,14 +112,79 @@ class MainViewModel(
         }
     }
 
+    fun onSearchSubmitted(rawQuery: String = _exploreState.value.query) {
+        val cleaned = rawQuery.trim()
+        if (cleaned.length >= 2) {
+            viewModelScope.launch { repository.addRecentSearch(cleaned) }
+        }
+        onSearchQueryChanged(cleaned)
+    }
+
+    fun removeRecentSearch(query: String) {
+        viewModelScope.launch { repository.removeRecentSearch(query) }
+    }
+
+    fun clearRecentSearches() {
+        viewModelScope.launch { repository.clearRecentSearches() }
+    }
+
     fun onGenreSelected(genre: String) {
         _exploreState.update { it.copy(selectedGenre = genre) }
         applyExploreFilters()
     }
 
+    fun browseByGenre(genreName: String, malGenreId: Int) {
+        searchJob?.cancel()
+        _exploreState.update {
+            it.copy(
+                query = "",
+                selectedGenre = genreName,
+                selectedType = "Semua",
+                isLoading = true,
+                errorMessage = null,
+            )
+        }
+        searchJob = viewModelScope.launch {
+            val result = repository.getAnimeByGenre(genreName, malGenreId)
+            result.onSuccess { items ->
+                allRawExploreItems = items
+                applyExploreFilters()
+            }.onFailure {
+                _exploreState.update {
+                    it.copy(isLoading = false, errorMessage = "Gagal memuat kategori $genreName.")
+                }
+            }
+        }
+    }
+
     fun onTypeSelected(type: String) {
         _exploreState.update { it.copy(selectedType = type) }
         applyExploreFilters()
+    }
+
+    fun onSortSelected(sortOption: ExploreSortOption) {
+        _exploreState.update { it.copy(sortOption = sortOption) }
+        if (_exploreState.value.query.isNotBlank()) {
+            onSearchQueryChanged(_exploreState.value.query)
+        } else {
+            applyExploreFilters()
+        }
+    }
+
+    fun toggleExploreViewMode() {
+        _exploreState.update { it.copy(isListView = !it.isListView) }
+    }
+
+    fun resetExploreFilters() {
+        _exploreState.update {
+            it.copy(
+                query = "",
+                selectedGenre = "Semua",
+                selectedType = "Semua",
+                sortOption = ExploreSortOption.POPULAR,
+            )
+        }
+        onSearchQueryChanged("")
     }
 
     private fun applyExploreFilters() {
@@ -115,7 +200,13 @@ class MainViewModel(
             }
             genreOk && typeOk
         }
-        _exploreState.update { it.copy(results = filtered, isLoading = false, errorMessage = null) }
+        val sorted = when (current.sortOption) {
+            ExploreSortOption.POPULAR -> filtered
+            ExploreSortOption.HIGHEST_SCORE -> filtered.sortedByDescending { it.score }
+            ExploreSortOption.NEWEST -> filtered.sortedByDescending { it.year }
+            ExploreSortOption.TITLE_AZ -> filtered.sortedBy { it.title.lowercase() }
+        }
+        _exploreState.update { it.copy(results = sorted, isLoading = false, errorMessage = null) }
     }
 
     fun loadDetail(animeId: Int) {
@@ -247,6 +338,135 @@ class MainViewModel(
 
     fun setDarkTheme(enabled: Boolean) {
         viewModelScope.launch { repository.setDarkTheme(enabled) }
+    }
+
+    fun clearAdminError() {
+        _adminAuthError.value = null
+    }
+
+    fun setupAdminCredential(secret: String, confirmSecret: String, onSuccess: () -> Unit = {}) {
+        val clean = secret.trim()
+        if (clean.length < 6) {
+            _adminAuthError.value = "PIN/Kata sandi Admin minimal 6 karakter."
+            return
+        }
+        if (clean != confirmSecret.trim()) {
+            _adminAuthError.value = "Konfirmasi PIN/kata sandi tidak cocok."
+            return
+        }
+        viewModelScope.launch {
+            repository.setupAdminCredential(clean)
+            _adminAuthError.value = null
+            failedAttempts = 0
+            lockoutUntilMs = 0L
+            _isAdminUnlocked.value = true
+            onSuccess()
+        }
+    }
+
+    fun unlockAdmin(secret: String, onSuccess: () -> Unit = {}) {
+        val now = System.currentTimeMillis()
+        if (now < lockoutUntilMs) {
+            val secs = ((lockoutUntilMs - now) / 1000L).coerceAtLeast(1L)
+            _adminAuthError.value = "Terlalu banyak percobaan gagal. Coba lagi dalam $secs detik."
+            return
+        }
+        val clean = secret.trim()
+        if (clean.isEmpty()) {
+            _adminAuthError.value = "Masukkan PIN/kata sandi Admin terlebih dahulu."
+            return
+        }
+        viewModelScope.launch {
+            val ok = repository.verifyAdminCredential(clean)
+            if (ok) {
+                failedAttempts = 0
+                lockoutUntilMs = 0L
+                _adminAuthError.value = null
+                _isAdminUnlocked.value = true
+                onSuccess()
+            } else {
+                failedAttempts += 1
+                if (failedAttempts >= 5) {
+                    lockoutUntilMs = System.currentTimeMillis() + 30_000L
+                    failedAttempts = 0
+                    _adminAuthError.value = "5x salah. Akses dikunci sementara selama 30 detik."
+                } else {
+                    _adminAuthError.value = "PIN/kata sandi salah. Percobaan ${failedAttempts}/5."
+                }
+            }
+        }
+    }
+
+    fun lockAdmin() {
+        _isAdminUnlocked.value = false
+        _adminAuthError.value = null
+    }
+
+    fun saveUploadedVideo(
+        existingId: Int = 0,
+        title: String,
+        episodeNumber: Int,
+        episodeTitle: String,
+        synopsis: String,
+        genre: String,
+        year: Int,
+        status: String,
+        videoUri: String,
+        posterUri: String?,
+        onResult: (Result<Unit>) -> Unit,
+    ) {
+        if (!_isAdminUnlocked.value) {
+            onResult(Result.failure(IllegalStateException("Sesi Admin terkunci. Masuk terlebih dahulu.")))
+            return
+        }
+        val cleanTitle = title.trim().take(80)
+        if (cleanTitle.isEmpty()) {
+            onResult(Result.failure(IllegalArgumentException("Judul anime wajib diisi.")))
+            return
+        }
+        if (episodeNumber !in 1..9999) {
+            onResult(Result.failure(IllegalArgumentException("Nomor episode harus antara 1 sampai 9999.")))
+            return
+        }
+        if (year !in 1970..2035) {
+            onResult(Result.failure(IllegalArgumentException("Tahun rilis tidak valid.")))
+            return
+        }
+        val scheme = videoUri.substringBefore(":", "").lowercase()
+        if (videoUri.isBlank() || (scheme != "content" && scheme != "file")) {
+            onResult(Result.failure(IllegalArgumentException("Pilih file video yang valid dari perangkat.")))
+            return
+        }
+        val safePoster = posterUri?.takeIf {
+            val ps = it.substringBefore(":", "").lowercase()
+            ps == "content" || ps == "file"
+        }
+
+        viewModelScope.launch {
+            repository.saveUploadedVideo(
+                UploadedVideoEntity(
+                    id = existingId,
+                    title = cleanTitle,
+                    episodeNumber = episodeNumber,
+                    episodeTitle = episodeTitle.trim().ifBlank { "Episode $episodeNumber" }.take(80),
+                    synopsis = synopsis.trim().ifBlank { "Diunggah oleh Admin KiroAnime." }.take(600),
+                    genre = genre.ifBlank { "Aksi" },
+                    year = year,
+                    status = if (status == "Tamat") "Tamat" else "Sedang Tayang",
+                    videoUri = videoUri,
+                    posterUri = safePoster,
+                    createdAt = System.currentTimeMillis(),
+                )
+            )
+            onResult(Result.success(Unit))
+        }
+    }
+
+    fun deleteUploadedVideo(id: Int) {
+        if (!_isAdminUnlocked.value) return
+        viewModelScope.launch {
+            repository.deleteUploadedVideo(id)
+        }
     }
 
     class Factory(private val repository: AnimeRepository) : ViewModelProvider.Factory {
